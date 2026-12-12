@@ -1,0 +1,43 @@
+export type Category =
+  | "Base"
+  | "Heritage & sights"
+  | "Traditional breakfast"
+  | "Traditional meals"
+  | "Toddy shops"
+  | "Cafes & lassi"
+  | "Restaurants & seafood";
+
+export type VisitDay = "sat" | "sun" | "either";
+
+export type DayFilter = "all" | "sat" | "sun";
+
+export type CategoryFilter = "All" | Category;
+
+export type PanelMode = "closed" | "half" | "full";
+
+export type PanelTab = "places" | "plan";
+
+export interface Place {
+  id: string;
+  name: string;
+  category: Category;
+  area: string;
+  lat: number;
+  lng: number;
+  ride: string;
+  hours: string;
+  note: string;
+  day: VisitDay;
+  alert?: string;
+  mapsUrl: string;
+}
+
+export interface PlanStop {
+  time: string;
+  day: "sat" | "sun";
+  placeId: string;
+  title: string;
+  detail: string;
+  status?: string;
+  statusTone?: "warning" | "info";
+}
