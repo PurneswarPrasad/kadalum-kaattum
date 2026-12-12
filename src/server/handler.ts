@@ -40,24 +40,43 @@ function parseMessages(value: unknown): ChatMessage[] | null {
   return turns;
 }
 
-function readAssistantText(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "";
-  const choices = (payload as { choices?: unknown }).choices;
-  if (!Array.isArray(choices) || choices.length === 0) return "";
-  const first = choices[0];
-  if (!first || typeof first !== "object") return "";
-  const message = (first as { message?: { content?: unknown } }).message;
-  const content = message?.content;
-  if (typeof content === "string") return content.trim();
-  if (!Array.isArray(content)) return "";
-  return content
+function textFromUnknown(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (!Array.isArray(value)) return "";
+  return value
     .map((part) => {
+      if (typeof part === "string") return part;
       if (!part || typeof part !== "object") return "";
-      const text = (part as { text?: unknown }).text;
-      return typeof text === "string" ? text : "";
+      const record = part as { text?: unknown; content?: unknown };
+      if (typeof record.text === "string") return record.text;
+      if (typeof record.content === "string") return record.content;
+      return "";
     })
     .join("")
     .trim();
+}
+
+function readAssistantText(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const record = payload as {
+    choices?: unknown;
+    output_text?: unknown;
+  };
+  const direct = textFromUnknown(record.output_text);
+  if (direct) return direct;
+  if (!Array.isArray(record.choices) || record.choices.length === 0) return "";
+  const first = record.choices[0];
+  if (!first || typeof first !== "object") return "";
+  const choice = first as {
+    text?: unknown;
+    message?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown };
+  };
+  const content = textFromUnknown(choice.message?.content);
+  if (content) return content;
+  const legacy = textFromUnknown(choice.text);
+  if (legacy) return legacy;
+  const reasoning = textFromUnknown(choice.message?.reasoning ?? choice.message?.reasoning_content);
+  return reasoning;
 }
 
 function readModel(payload: unknown): string {
@@ -84,7 +103,7 @@ async function complete(
         model,
         messages,
         temperature: 0.3,
-        max_tokens: 500,
+        max_tokens: 900,
       }),
       signal: AbortSignal.timeout(20_000),
     });
@@ -105,7 +124,8 @@ async function complete(
 
     const text = readAssistantText(payload);
     if (!text) {
-      console.error(`OpenRouter ${model} returned an empty reply`);
+      const preview = JSON.stringify(payload).slice(0, 500);
+      console.error(`OpenRouter ${model} returned an empty reply: ${preview}`);
       return { ok: false };
     }
 
