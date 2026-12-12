@@ -1,7 +1,9 @@
 import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
+import { CATEGORY_META } from "../data/categories";
 import { BASE_PLACE, PLACES } from "../data/places";
+import { HARBOUR_ROUTES } from "../data/waterRoutes";
 import { fitPlaces, flyToPlace } from "../lib/mapCamera";
 import { createPinIcon } from "../lib/pinIcon";
 import type { PanelMode, Place } from "../types";
@@ -107,6 +109,61 @@ function Basemap() {
   );
 }
 
+const HARBOUR_COLOR = CATEGORY_META["Water Metro"].color;
+
+function HarbourRoutes({ places }: { places: readonly Place[] }) {
+  const visible = new Set(places.map((place) => place.id));
+  const routes = HARBOUR_ROUTES.filter(
+    (route) => visible.has(route.fromId) && visible.has(route.toId),
+  );
+  if (routes.length === 0) return null;
+
+  return (
+    <>
+      {routes.map((route) => (
+        <Polyline
+          key={`${route.id}-halo`}
+          positions={route.positions as [number, number][]}
+          pathOptions={{
+            color: "#f7fbfe",
+            weight: 6,
+            opacity: 0.55,
+            dashArray: "8 9",
+            lineCap: "round",
+            lineJoin: "round",
+          }}
+          interactive={false}
+        />
+      ))}
+      {routes.map((route) => (
+        <Polyline
+          key={route.id}
+          positions={route.positions as [number, number][]}
+          pathOptions={{
+            color: HARBOUR_COLOR,
+            weight: 2.5,
+            opacity: 0.85,
+            dashArray: "8 9",
+            lineCap: "round",
+            lineJoin: "round",
+          }}
+          bubblingMouseEvents={false}
+          eventHandlers={{
+            click: (event) => {
+              event.target.openTooltip(event.latlng);
+            },
+          }}
+        >
+          <Tooltip className="harbour-tip" sticky>
+            <span className="harbour-tip-title">{route.title}</span>
+            <span className="harbour-tip-meta">{route.detail}</span>
+          </Tooltip>
+        </Polyline>
+      ))}
+    </>
+  );
+}
+
 function PlaceMarker({
   place,
   selected,
@@ -190,6 +247,7 @@ function MapCanvas({
         <MapBridge onMap={onMap} />
         <BackgroundClick onBackgroundClick={onBackgroundClick} />
         <Basemap />
+        <HarbourRoutes places={places} />
         <Camera
           places={places}
           focusId={selectedId}

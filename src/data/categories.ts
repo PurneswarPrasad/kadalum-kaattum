@@ -60,6 +60,13 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     letter: "S",
     color: "#0F5F78",
   },
+  "Water Metro": {
+    id: "Water Metro",
+    name: "Water Metro",
+    short: "Water Metro",
+    letter: "",
+    color: "#0369A1",
+  },
 };
 
 export const CATEGORY_ORDER: readonly Category[] = [
@@ -70,6 +77,7 @@ export const CATEGORY_ORDER: readonly Category[] = [
   "Toddy shops",
   "Cafes & lassi",
   "Restaurants & seafood",
+  "Water Metro",
 ];
 
 export const FILTER_CHIPS: readonly { id: CategoryFilter; label: string }[] = [
@@ -81,4 +89,5 @@ export const FILTER_CHIPS: readonly { id: CategoryFilter; label: string }[] = [
   { id: "Toddy shops", label: "Toddy" },
   { id: "Cafes & lassi", label: "Cafes" },
   { id: "Restaurants & seafood", label: "Seafood & Dining" },
+  { id: "Water Metro", label: "Water Metro" },
 ];

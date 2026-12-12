@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { CATEGORY_META } from "../data/categories";
 import { AlertBadge, CategoryPill, DayBadge } from "./Badges";
 import { scootyLabel } from "../lib/format";
 import type { Place } from "../types";
@@ -66,15 +67,29 @@ export function PlacePopup({ place, index, total, onClose, onStep }: PlacePopupP
         </p>
       </div>
       <div className="popup-actions">
-        <a
-          className="directions"
-          href={place.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Directions in Google Maps
-          <ExternalIcon />
-        </a>
+        <div className="popup-links">
+          <a
+            className="directions"
+            href={place.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Directions in Google Maps
+            <ExternalIcon />
+          </a>
+          {place.scheduleUrl ? (
+            <a
+              className="schedule-link"
+              href={place.scheduleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: CATEGORY_META[place.category].color }}
+            >
+              Live boat schedule
+              <ExternalIcon />
+            </a>
+          ) : null}
+        </div>
         <div className="popup-nav">
           <button
             type="button"

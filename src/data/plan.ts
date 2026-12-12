@@ -46,7 +46,17 @@ export const PLAN_STOPS: readonly PlanStop[] = [
     day: "sat",
     placeId: "kathakali",
     title: "Fishing nets, then Kathakali make-up",
-    detail: "Sunset about 6:05 PM. Show 6–7 PM, ₹600; it competes with the sunset.",
+    detail: "Sunset about 6:05 PM. Show 6–7 PM, ₹600; it competes with the sunset. The harbour hop below is the alternative.",
+  },
+  {
+    time: "6:05 PM",
+    day: "sat",
+    placeId: "wm-fortkochi",
+    title: "Optional: Water Metro sunset harbour hop",
+    detail:
+      "Park the scooty at AZZA or in Fort Kochi. AC electric boat to High Court on Marine Drive and back around sunset. Buy a QR ticket in the Kochi1 app. No scooty on board.",
+    status: "Optional · instead of the show",
+    statusTone: "info",
   },
   {
     time: "7:30 PM",
@@ -113,7 +123,7 @@ export const PLAN_LATE_NOTE =
   "If a day runs late: Saturday, drop the museum or the Kathakali show; Sunday, skip the Marine Drive walk and the last coffee.";
 
 export const PLAN_SOURCE_NOTE =
-  "Hours and coordinates come from the verified Kochi place directory. Grand Pavilion and Mullapanthal hours come from Zomato and other listings. Ride times are estimates from road routing plus a traffic allowance.";
+  "Hours and coordinates come from the verified Kochi place directory. Grand Pavilion and Mullapanthal hours come from Zomato and other listings. Ride times are estimates from road routing plus a traffic allowance. Water Metro jetties are the OpenStreetMap stop positions; check the live boat schedule before you go.";
 
 const known = new Set(PLACES.map((place) => place.id));
 for (const stop of PLAN_STOPS) {

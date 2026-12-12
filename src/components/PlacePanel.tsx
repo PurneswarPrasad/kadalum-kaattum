@@ -256,7 +256,7 @@ export function PlacePanel({
             </p>
             <PlanDay
               heading="Saturday · 12 Dec"
-              kicker="Churches before they close, then the palace, the nets, and dinner."
+              kicker="Churches before they close, then the palace, the nets, an optional sunset boat, and dinner."
               stops={saturday}
               selectedId={selectedId}
               onPlanStop={onPlanStop}
@@ -315,6 +315,17 @@ function PlanDay({
                 {stop.status ? <StatusBadge tone={tone}>{stop.status}</StatusBadge> : null}
                 <span className="plan-detail">{stop.detail}</span>
               </button>
+              {place?.scheduleUrl ? (
+                <a
+                  className="plan-schedule"
+                  href={place.scheduleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: CATEGORY_META[place.category].color }}
+                >
+                  Live boat schedule
+                </a>
+              ) : null}
             </li>
           );
         })}
