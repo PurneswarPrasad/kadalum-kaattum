@@ -168,6 +168,32 @@ button:disabled {
 
 .leaflet-control-attribution a { color: var(--teal-deep); }
 
+.leaflet-tooltip.harbour-tip {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(48, 32, 18, 0.16);
+  font-family: var(--font);
+}
+
+.leaflet-tooltip.harbour-tip::before { display: none; }
+
+.harbour-tip-title,
+.harbour-tip-meta {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.harbour-tip-meta {
+  margin-top: 1px;
+  color: var(--muted);
+  font-weight: 650;
+}
+
 .map-stage .leaflet-bottom.leaflet-right {
   bottom: var(--chrome-bottom);
   transition: bottom 0.28s ease;
@@ -702,6 +728,15 @@ button:disabled {
 .plan-stop:hover { background: #faf6ef; }
 .plan-stop.is-selected:hover { background: var(--teal-soft); }
 
+.plan-schedule {
+  display: inline-flex;
+  margin: -2px 8px 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .plan-time {
   font-size: 12px;
   font-weight: 700;
@@ -806,6 +841,12 @@ button:disabled {
   background: var(--paper);
 }
 
+.popup-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .directions {
   display: flex;
   align-items: center;
@@ -821,6 +862,24 @@ button:disabled {
 }
 
 .directions:hover { background: var(--teal-deep); }
+
+.schedule-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1.5px solid currentColor;
+  background: color-mix(in srgb, currentColor 9%, white);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.schedule-link:hover {
+  background: color-mix(in srgb, currentColor 16%, white);
+}
 
 .popup-nav {
   display: grid;

@@ -5,7 +5,8 @@ export type Category =
   | "Traditional meals"
   | "Toddy shops"
   | "Cafes & lassi"
-  | "Restaurants & seafood";
+  | "Restaurants & seafood"
+  | "Water Metro";
 
 export type VisitDay = "sat" | "sun" | "either";
 
@@ -30,6 +31,8 @@ export interface Place {
   day: VisitDay;
   alert?: string;
   mapsUrl: string;
+  /** Official live page, when the place has one. */
+  scheduleUrl?: string;
 }
 
 export interface PlanStop {

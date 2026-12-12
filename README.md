@@ -19,4 +19,4 @@ Import the repository. Vercel detects Vite: build command `npm run build`, outpu
 
 ## Data
 
-`src/data/places.ts` is the 27 verified stops: coordinates, opening hours, weekend warnings, notes, and Google Maps links. `src/data/plan.ts` is the Saturday 12 December and Sunday 13 December scooty flow, with a 6:00 PM Sunday stop before the evening COK flight.
+`src/data/places.ts` is the 30 verified stops: AZZA, 26 scooty places, and the Mattancherry, Fort Kochi, and High Court Water Metro jetties. Coordinates, opening hours, weekend warnings, notes, and Google Maps links are in that file. `src/data/plan.ts` is the Saturday 12 December and Sunday 13 December flow, including an optional sunset harbour hop, with a 6:00 PM Sunday stop before the evening COK flight.

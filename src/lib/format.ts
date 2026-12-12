@@ -8,6 +8,7 @@ export function dayLabel(day: VisitDay): string {
 
 export function scootyLabel(place: Place): string {
   if (place.category === "Base") return "Home base";
+  if (place.category === "Water Metro") return place.ride;
   return `${place.ride} by scooty from AZZA`;
 }
 

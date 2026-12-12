@@ -18,7 +18,16 @@ function teardrop(color: string, glyph: string, width: number, height: number): 
   </svg>`;
 }
 
+const BOAT_GLYPH = `<g fill="#ffffff">
+    <path d="M18.7 12.1 23.6 18.4h-4.9V12.1z"/>
+    <path d="M17.35 11.5h1.3V19.7h-1.3z"/>
+    <path d="M10.4 19.6h15.2c.3 0 .5.3.4.6l-1.6 3.2a1.9 1.9 0 0 1-1.7 1H13.3a1.9 1.9 0 0 1-1.7-1l-1.6-3.2c-.1-.3.1-.6.4-.6z"/>
+  </g>`;
+
 function glyphFor(place: Place, color: string): { markup: string; width: number; height: number } {
+  if (place.category === "Water Metro") {
+    return { markup: teardrop(color, BOAT_GLYPH, 34, 44), width: 34, height: 44 };
+  }
   if (place.category === "Base") {
     const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="54" viewBox="0 0 44 54" aria-hidden="true">
       <path fill="${color}" stroke="#ffffff" stroke-width="2.25" d="M22 52c.5-.7 5.4-8.4 9.6-14.2C37 30.8 40 25.6 40 20.4 40 10.6 31.8 3.2 22 3.2S4 10.6 4 20.4c0 5.2 3 10.4 8.4 17.4C16.6 43.6 21.5 51.3 22 52z"/>

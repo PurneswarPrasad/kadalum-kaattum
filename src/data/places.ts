@@ -1,9 +1,11 @@
 import type { Place } from "../types";
+import { HARBOUR_ROUTES } from "./waterRoutes";
 
 /**
- * All 27 verified stops for the Kochi scooty trip.
- * Coordinates, hours, notes, weekend warnings, and Google Maps links
+ * Verified stops for the Kochi scooty trip, plus the three Water Metro jetties.
+ * Scooty-stop coordinates, hours, notes, weekend warnings, and Google Maps links
  * are copied from the source directory — do not estimate or rewrite them.
+ * Water Metro pins are the OpenStreetMap stop positions on each jetty.
  */
 export const PLACES: readonly Place[] = [
   {
@@ -359,6 +361,48 @@ export const PLACES: readonly Place[] = [
     note: "Kerala dishes, seafood and European food in an old-world hotel dining room. Alleppey fish curry and scallops with appam were praised; waits can be long.",
     day: "either",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.9668013,76.2426308",
+  },
+  {
+    id: "wm-mattancherry",
+    name: "Mattancherry Water Metro Terminal",
+    category: "Water Metro",
+    area: "Mattancherry, near the Palace and Jew Town",
+    lat: 9.9590536,
+    lng: 76.2608391,
+    ride: "₹40 one way · ~25–28 min · about every 30 min",
+    hours: "Last boat ~7:30 PM from Mattancherry · ~7:15 PM from High Court",
+    note: "Passenger-only AC electric boat to High Court on Marine Drive. No scooties on board, so leave yours parked at AZZA. Weekend queues are calmer than at Fort Kochi. Pay cash or card at the counter, or use a Kochi1 Card or a QR ticket in the Kochi1 app. The weekend's first boat is later than the weekday 7:20 AM.",
+    day: "either",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.9590536,76.2608391",
+    scheduleUrl: "https://watermetro.co.in/boat-schedule",
+  },
+  {
+    id: "wm-fortkochi",
+    name: "Fort Kochi Water Metro Terminal",
+    category: "Water Metro",
+    area: "Fort Kochi seafront",
+    lat: 9.968459,
+    lng: 76.243082,
+    ride: "₹40 one way · ~20–23 min · every 15–30 min",
+    hours: "8:25 AM – 8:55 PM from Fort Kochi · 8:00 AM – 8:30 PM from High Court",
+    note: "Beside the Chinese fishing nets, a 2-minute walk from Vasco da Gama Square. The ~6:05 PM boat is the sunset crossing, past Willingdon Island and the nets. About 37 boats a day. Weekend afternoon queues get long, so buy a QR ticket in the Kochi1 app. Passenger-only: leave the scooty parked. The last boat out of Fort Kochi is the busiest.",
+    day: "either",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.968459,76.243082",
+    scheduleUrl: "https://watermetro.co.in/boat-schedule",
+  },
+  {
+    id: "wm-highcourt",
+    name: "High Court Water Metro Terminal",
+    category: "Water Metro",
+    area: "Marine Drive, Ernakulam",
+    lat: 9.9838611,
+    lng: 76.272697,
+    ride: "Fort Kochi ₹40 · Mattancherry ₹40 · Vypin ₹30",
+    hours: "8:00 AM – 8:30 PM to Fort Kochi · 7:55 AM – 7:15 PM to Mattancherry",
+    note: "Hub terminal on Marine Drive. Fort Kochi takes about 20–23 minutes and Mattancherry about 25–28. There is no direct boat between Fort Kochi and Mattancherry; changing here is two separate ₹40 tickets.",
+    day: "either",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.9838611,76.272697",
+    scheduleUrl: "https://watermetro.co.in/boat-schedule",
   }
 ];
 
@@ -380,8 +424,8 @@ export function googleMapsUrl(lat: number, lng: number): string {
 }
 
 function assertPlaceData(list: readonly Place[]): void {
-  if (list.length !== 27) {
-    throw new Error(`Expected 27 places, found ${list.length}`);
+  if (list.length !== 30) {
+    throw new Error(`Expected 30 places, found ${list.length}`);
   }
   const seen = new Set<string>();
   for (const place of list) {
@@ -398,3 +442,10 @@ function assertPlaceData(list: readonly Place[]): void {
 }
 
 assertPlaceData(PLACES);
+
+const placeIds = new Set(PLACES.map((place) => place.id));
+for (const route of HARBOUR_ROUTES) {
+  if (!placeIds.has(route.fromId) || !placeIds.has(route.toId)) {
+    throw new Error(`Harbour route is missing a terminal: ${route.id}`);
+  }
+}
