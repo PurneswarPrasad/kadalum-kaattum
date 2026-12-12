@@ -52,8 +52,8 @@ function formatIst(date: Date): string {
 
 function modelLabel(model: string): string {
   const id = model.toLowerCase();
-  if (id.includes("gemma")) return "Gemma";
-  if (id.includes("openrouter/free")) return "OpenRouter free";
+  if (id.includes("nemotron-3-ultra")) return "Nemotron 3 Ultra";
+  if (id.includes("nemotron-3.5-lightning")) return "Nemotron 3.5 Lightning";
   const leaf = model.split("/").pop() ?? model;
   return leaf.replace(/:free$/i, "");
 }

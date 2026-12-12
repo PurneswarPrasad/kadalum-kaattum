@@ -8,10 +8,13 @@ declare const process: {
 };
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const PRIMARY_MODEL = "google/gemma-4-26b-a4b-it:free";
-const FALLBACK_MODEL = "openrouter/free";
+const PRIMARY_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+const FALLBACK_MODEL = "nvidia/nemotron-3.5-lightning:free";
 const SITE_URL = "https://kadalum-kaattum.vercel.app";
 const APP_TITLE = "Kadalum Kaattum";
+// Ultra reasons by default, and those tokens count against this budget.
+// Leave enough for a short reply after the chain of thought.
+const MAX_TOKENS = 4096;
 
 function json(body: ChatResponse | { error: string }, status: number): Response {
   return Response.json(body, {
@@ -58,25 +61,12 @@ function textFromUnknown(value: unknown): string {
 
 function readAssistantText(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "";
-  const record = payload as {
-    choices?: unknown;
-    output_text?: unknown;
-  };
-  const direct = textFromUnknown(record.output_text);
-  if (direct) return direct;
-  if (!Array.isArray(record.choices) || record.choices.length === 0) return "";
-  const first = record.choices[0];
+  const choices = (payload as { choices?: unknown }).choices;
+  if (!Array.isArray(choices) || choices.length === 0) return "";
+  const first = choices[0];
   if (!first || typeof first !== "object") return "";
-  const choice = first as {
-    text?: unknown;
-    message?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown };
-  };
-  const content = textFromUnknown(choice.message?.content);
-  if (content) return content;
-  const legacy = textFromUnknown(choice.text);
-  if (legacy) return legacy;
-  const reasoning = textFromUnknown(choice.message?.reasoning ?? choice.message?.reasoning_content);
-  return reasoning;
+  const content = (first as { message?: { content?: unknown } }).message?.content;
+  return textFromUnknown(content);
 }
 
 function readModel(payload: unknown): string {
@@ -103,7 +93,8 @@ async function complete(
         model,
         messages,
         temperature: 0.3,
-        max_tokens: 900,
+        max_tokens: MAX_TOKENS,
+        reasoning: { exclude: true },
       }),
       signal: AbortSignal.timeout(20_000),
     });
