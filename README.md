@@ -15,7 +15,13 @@ npm run build      # writes dist/
 
 ## Deploy on Vercel
 
-Import the repository. Vercel detects Vite: build command `npm run build`, output `dist`. No environment variables.
+Import the repository. Vercel detects Vite: build command `npm run build`, output `dist`. The map is static. `api/chat.ts` is a separate Vercel Function and must not be rewritten to `index.html`.
+
+Set `OPENROUTER_API_KEY` on the server for Ask Kochi. Do not put that key in client code or in a `VITE_` variable.
+
+## Ask Kochi
+
+The floating Ask Kochi button opens a guide for this weekend's scooty trip. The browser posts to `/api/chat`. The function reads the key on the server, calls OpenRouter, and answers from `src/data/places.ts` and `src/data/plan.ts`. `npm run dev` serves that same function locally. The production build bundles the handler and the trip data into `server/trip.js`, which is what the Vercel function loads.
 
 ## Data
 

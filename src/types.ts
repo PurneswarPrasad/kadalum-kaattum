@@ -44,3 +44,14 @@ export interface PlanStop {
   status?: string;
   statusTone?: "warning" | "info";
 }
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  model: string;
+  mentionedPlaceIds: string[];
+}

@@ -1,6 +1,10 @@
 import { PLACES } from "./places";
 import type { PlanStop } from "../types";
 
+/** The weekend this scooty plan is written for. */
+export const TRIP_START = "Saturday 12 December 2026";
+export const TRIP_END = "Sunday 13 December 2026";
+
 /** Suggested scooty order for Sat 12 Dec and Sun 13 Dec, back by 6:00 PM. */
 export const PLAN_STOPS: readonly PlanStop[] = [
   {

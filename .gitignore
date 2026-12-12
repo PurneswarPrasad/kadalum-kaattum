@@ -2,5 +2,8 @@ node_modules
 dist
 .DS_Store
 *.local
+.env
+.env.*
 .vercel
 .vite
+server/trip.js

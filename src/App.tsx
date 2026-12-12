@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
+import { AskKochi } from "./components/AskKochi";
 import { MapStage } from "./components/MapStage";
 import { MapTools } from "./components/MapTools";
 import { PlacePanel } from "./components/PlacePanel";
 import { PlacePopup } from "./components/PlacePopup";
 import { TopBar } from "./components/TopBar";
-import { BASE_PLACE, PLACES } from "./data/places";
+import { BASE_PLACE, PLACES, placeById } from "./data/places";
 import { filterPlaces } from "./lib/filterPlaces";
 import { isMobileLayout } from "./lib/layout";
 import type { CategoryFilter, DayFilter, PanelMode, PanelTab, PlanStop } from "./types";
@@ -21,6 +22,7 @@ export default function App() {
   const [tab, setTab] = useState<PanelTab>("places");
   const [panel, setPanel] = useState<PanelMode>("half");
   const [map, setMap] = useState<LeafletMap | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const filtered = useMemo(
     () => filterPlaces(PLACES, query, category, day),
@@ -82,15 +84,33 @@ export default function App() {
 
   const clearSelection = useCallback(() => setSelectedId(null), []);
 
+  const showPlaceFromChat = useCallback((id: string) => {
+    const place = placeById(id);
+    if (!place) return;
+    setQuery("");
+    setCategory("All");
+    setDay(place.day === "either" ? "all" : place.day);
+    setSelectedId(id);
+    setFocusToken((token) => token + 1);
+    if (isMobileLayout()) {
+      setPanel("closed");
+      setChatOpen(false);
+    }
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      if (chatOpen) {
+        setChatOpen(false);
+        return;
+      }
       if (selectedId) setSelectedId(null);
       else setPanel("closed");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedId]);
+  }, [chatOpen, selectedId]);
 
   const filtersActive = query.trim() !== "" || category !== "All" || day !== "all";
 
@@ -99,6 +119,7 @@ export default function App() {
       className="app"
       data-panel={panel}
       data-popup={selected ? "open" : "closed"}
+      data-chat={chatOpen ? "open" : "closed"}
     >
       <MapStage
         places={filtered}
@@ -139,6 +160,8 @@ export default function App() {
         onSelect={selectPlace}
         onPlanStop={openPlanStop}
         onReset={resetFilters}
+        askOpen={chatOpen}
+        onAsk={() => setChatOpen(true)}
       />
       {selected ? (
         <PlacePopup
@@ -149,6 +172,12 @@ export default function App() {
           onStep={step}
         />
       ) : null}
+      <AskKochi
+        open={chatOpen}
+        selectedPlaceId={selected?.id ?? null}
+        onOpenChange={setChatOpen}
+        onSelectPlace={showPlaceFromChat}
+      />
     </div>
   );
 }
