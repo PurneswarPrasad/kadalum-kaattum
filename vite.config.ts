@@ -24,7 +24,7 @@ function askKochiDevApi(): Plugin {
 
 async function serveChat(server: ViteDevServer, req: IncomingMessage, res: ServerResponse) {
   try {
-    const mod = (await server.ssrLoadModule("/api/chat.ts")) as {
+    const mod = (await server.ssrLoadModule("/src/server/handler.ts")) as {
       GET: () => Response;
       POST: (request: Request) => Promise<Response>;
     };

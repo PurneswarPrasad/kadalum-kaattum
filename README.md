@@ -21,7 +21,7 @@ Set `OPENROUTER_API_KEY` on the server for Ask Kochi. Do not put that key in cli
 
 ## Ask Kochi
 
-The floating Ask Kochi button opens a guide for this weekend's scooty trip. The browser posts to `/api/chat`. The function reads the key on the server, calls OpenRouter, and answers from `src/data/places.ts` and `src/data/plan.ts`. `npm run dev` serves that same function locally. The production build bundles it to `api/chat.js` so Vercel can load the trip data with the handler.
+The floating Ask Kochi button opens a guide for this weekend's scooty trip. The browser posts to `/api/chat`. The function reads the key on the server, calls OpenRouter, and answers from `src/data/places.ts` and `src/data/plan.ts`. `npm run dev` serves that same function locally. The production build bundles the handler and the trip data into `server/trip.js`, which is what the Vercel function loads.
 
 ## Data
 
