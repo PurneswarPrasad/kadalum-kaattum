@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react
 import { CATEGORY_META, CATEGORY_ORDER } from "../data/categories";
 import { PLAN_LATE_NOTE, PLAN_SOURCE_NOTE, PLAN_STOPS } from "../data/plan";
 import { placeById } from "../data/places";
+import { AskMark } from "./AskKochi";
 import { AlertBadge, DayBadge, StatusBadge } from "./Badges";
 import type { PanelMode, PanelTab, Place, PlanStop } from "../types";
 
@@ -16,6 +17,8 @@ interface PlacePanelProps {
   onSelect: (id: string) => void;
   onPlanStop: (stop: PlanStop) => void;
   onReset: () => void;
+  askOpen: boolean;
+  onAsk: () => void;
 }
 
 export function PlacePanel({
@@ -29,6 +32,8 @@ export function PlacePanel({
   onSelect,
   onPlanStop,
   onReset,
+  askOpen,
+  onAsk,
 }: PlacePanelProps) {
   const sheetRef = useRef<HTMLElement>(null);
   const drag = useRef<{
@@ -166,6 +171,17 @@ export function PlacePanel({
               30h Plan
             </button>
           </div>
+          <button
+            type="button"
+            id="ask-kochi-sheet"
+            className="icon-btn ask-sheet-btn"
+            aria-label="Ask Kochi"
+            aria-expanded={askOpen}
+            aria-controls="ask-kochi"
+            onClick={onAsk}
+          >
+            <AskMark />
+          </button>
           <button
             type="button"
             className="sheet-expand"
