@@ -55,3 +55,9 @@ export interface ChatResponse {
   model: string;
   mentionedPlaceIds: string[];
 }
+
+/** Live GPS fix sent to Ask Kochi. Degrees, WGS84. */
+export interface UserLocation {
+  lat: number;
+  lng: number;
+}

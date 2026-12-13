@@ -1,7 +1,8 @@
 import { BASE_PLACE, PLACES } from "../data/places";
 import { PLAN_LATE_NOTE, PLAN_STOPS, TRIP_END, TRIP_START } from "../data/plan";
 import { HARBOUR_ROUTES } from "../data/waterRoutes";
-import type { Place, PlanStop } from "../types";
+import { formatDistance, nearestStops } from "./geo";
+import type { Place, PlanStop, UserLocation } from "../types";
 
 function suggestedDay(place: Place): string {
   if (place.day === "sat") return "Saturday";
@@ -37,6 +38,7 @@ function planLine(stop: PlanStop): string {
 export function buildSystemPrompt(input: {
   selectedPlaceId?: string;
   clientTimeIst?: string;
+  userLocation?: UserLocation;
 }): string {
   const selected = input.selectedPlaceId
     ? PLACES.find((place) => place.id === input.selectedPlaceId)
@@ -76,6 +78,17 @@ export function buildSystemPrompt(input: {
   if (clock) {
     lines.push(
       `The rider's clock in India Standard Time is ${clock}. Use it together with the listed hours when they ask what is open now.`,
+    );
+  }
+
+  if (input.userLocation) {
+    const nearest = nearestStops(input.userLocation, PLACES, 5)
+      .map((stop) => `${stop.place.name} (id ${stop.place.id}) ${formatDistance(stop.meters)}`)
+      .join("; ");
+    const { lat, lng } = input.userLocation;
+    lines.push(
+      `Rider's current GPS position: ${lat.toFixed(5)}, ${lng.toFixed(5)}. Five nearest stops with distances: ${nearest}.`,
+      "When they ask what is good right near them, use this live position and these straight-line distances.",
     );
   }
 

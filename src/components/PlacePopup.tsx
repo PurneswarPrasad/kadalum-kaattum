@@ -8,11 +8,12 @@ interface PlacePopupProps {
   place: Place;
   index: number;
   total: number;
+  distance: string | null;
   onClose: () => void;
   onStep: (delta: number) => void;
 }
 
-export function PlacePopup({ place, index, total, onClose, onStep }: PlacePopupProps) {
+export function PlacePopup({ place, index, total, distance, onClose, onStep }: PlacePopupProps) {
   const ref = useRef<HTMLElement>(null);
   const canStep = total > 1;
 
@@ -52,6 +53,7 @@ export function PlacePopup({ place, index, total, onClose, onStep }: PlacePopupP
           <CategoryPill category={place.category} />
         </div>
         <p className="popup-area">{place.area}</p>
+        {distance ? <p className="popup-distance">{distance} from you</p> : null}
         <p className="popup-ride">{scootyLabel(place)}</p>
         <div className="popup-badges">
           <DayBadge day={place.day} />

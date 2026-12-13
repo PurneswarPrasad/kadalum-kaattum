@@ -1,7 +1,7 @@
 import { placeById } from "../data/places";
 import { extractPlaceMentions } from "../lib/placeMentions";
 import { buildSystemPrompt } from "../lib/tripBrief";
-import type { ChatMessage, ChatResponse } from "../types";
+import type { ChatMessage, ChatResponse, UserLocation } from "../types";
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -41,6 +41,17 @@ function parseMessages(value: unknown): ChatMessage[] | null {
     turns.push({ role, content: trimmed.slice(0, 2000) });
   }
   return turns;
+}
+
+function parseUserLocation(value: unknown): UserLocation | undefined | null {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) return null;
+  const lat = (value as { lat?: unknown }).lat;
+  const lng = (value as { lng?: unknown }).lng;
+  if (typeof lat !== "number" || typeof lng !== "number") return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return { lat, lng };
 }
 
 function textFromUnknown(value: unknown): string {
@@ -160,7 +171,12 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: "Send a JSON object with a messages array." }, 400);
   }
 
-  const record = body as { messages?: unknown; selectedPlaceId?: unknown; clientTimeIst?: unknown };
+  const record = body as {
+    messages?: unknown;
+    selectedPlaceId?: unknown;
+    clientTimeIst?: unknown;
+    userLocation?: unknown;
+  };
   const messages = parseMessages(record.messages);
   if (!messages || messages.length === 0 || messages[messages.length - 1]?.role !== "user") {
     return json({ error: "Send a question to Ask Kochi." }, 400);
@@ -183,8 +199,13 @@ export async function POST(request: Request): Promise<Response> {
     if (clock) clientTimeIst = clock.slice(0, 80);
   }
 
+  const userLocation = parseUserLocation(record.userLocation);
+  if (userLocation === null) {
+    return json({ error: "userLocation must be { lat, lng } in degrees." }, 400);
+  }
+
   const modelMessages = [
-    { role: "system", content: buildSystemPrompt({ selectedPlaceId, clientTimeIst }) },
+    { role: "system", content: buildSystemPrompt({ selectedPlaceId, clientTimeIst, userLocation }) },
     ...messages,
   ];
 

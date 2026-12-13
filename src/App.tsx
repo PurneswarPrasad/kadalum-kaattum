@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import { AskKochi } from "./components/AskKochi";
 import { MapStage } from "./components/MapStage";
@@ -8,7 +8,9 @@ import { PlacePopup } from "./components/PlacePopup";
 import { TopBar } from "./components/TopBar";
 import { BASE_PLACE, PLACES, placeById } from "./data/places";
 import { filterPlaces } from "./lib/filterPlaces";
+import { formatDistance, haversineMeters, isNearKochi } from "./lib/geo";
 import { isMobileLayout } from "./lib/layout";
+import { useLiveLocation } from "./lib/useLiveLocation";
 import type { CategoryFilter, DayFilter, PanelMode, PanelTab, PlanStop } from "./types";
 
 export default function App() {
@@ -23,11 +25,55 @@ export default function App() {
   const [panel, setPanel] = useState<PanelMode>("half");
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [nearMe, setNearMe] = useState(false);
+  const [autoFrameToken, setAutoFrameToken] = useState(0);
+  const [locateToken, setLocateToken] = useState(0);
+  const { status: locationStatus, fix, request: requestLocation } = useLiveLocation();
+  const didFrame = useRef(false);
+  const nearMeLocked = useRef(false);
+  const pendingNear = useRef(false);
 
-  const filtered = useMemo(
-    () => filterPlaces(PLACES, query, category, day),
-    [query, category, day],
-  );
+  const distanceMeters = useMemo(() => {
+    if (!fix) return null;
+    const meters = new Map<string, number>();
+    for (const place of PLACES) {
+      meters.set(place.id, haversineMeters(fix, { lat: place.lat, lng: place.lng }));
+    }
+    return meters;
+  }, [fix]);
+
+  const distances = useMemo(() => {
+    if (!distanceMeters) return null;
+    const labels = new Map<string, string>();
+    for (const [id, meters] of distanceMeters) labels.set(id, formatDistance(meters));
+    return labels;
+  }, [distanceMeters]);
+
+  const filtered = useMemo(() => {
+    const matches = filterPlaces(PLACES, query, category, day);
+    if (!nearMe || !distanceMeters) return matches;
+    return [...matches].sort(
+      (a, b) => (distanceMeters.get(a.id) ?? 0) - (distanceMeters.get(b.id) ?? 0),
+    );
+  }, [query, category, day, nearMe, distanceMeters]);
+
+  useEffect(() => {
+    if (!fix || didFrame.current) return;
+    didFrame.current = true;
+    if (isNearKochi(fix)) setAutoFrameToken((token) => token + 1);
+  }, [fix]);
+
+  useEffect(() => {
+    if (!fix) return;
+    if (pendingNear.current) {
+      pendingNear.current = false;
+      nearMeLocked.current = true;
+      setNearMe(true);
+      return;
+    }
+    if (nearMeLocked.current) return;
+    if (isNearKochi(fix)) setNearMe(true);
+  }, [fix]);
 
   const selectionHidden =
     selectedId !== null && !filtered.some((place) => place.id === selectedId);
@@ -82,6 +128,24 @@ export default function App() {
     setDay("all");
   }, []);
 
+  const onLocate = useCallback(() => {
+    if (locationStatus === "active" && fix) {
+      setLocateToken((token) => token + 1);
+      return;
+    }
+    requestLocation();
+  }, [locationStatus, fix, requestLocation]);
+
+  const onNearMe = useCallback(() => {
+    if (locationStatus !== "active" || !fix) {
+      pendingNear.current = true;
+      requestLocation();
+      return;
+    }
+    nearMeLocked.current = true;
+    setNearMe((current) => !current);
+  }, [locationStatus, fix, requestLocation]);
+
   const clearSelection = useCallback(() => setSelectedId(null), []);
 
   const showPlaceFromChat = useCallback((id: string) => {
@@ -128,6 +192,9 @@ export default function App() {
         fitToken={fitToken}
         baseToken={baseToken}
         panel={panel}
+        userFix={fix}
+        autoFrameToken={autoFrameToken}
+        locateToken={locateToken}
         onSelect={selectPlace}
         onMap={setMap}
         onBackgroundClick={clearSelection}
@@ -138,16 +205,20 @@ export default function App() {
         day={day}
         panel={panel}
         count={filtered.length}
+        nearMe={nearMe}
         onQuery={setQuery}
         onCategory={setCategory}
         onDay={setDay}
+        onNearMe={onNearMe}
         onTogglePanel={() => setPanel((current) => (current === "closed" ? "half" : "closed"))}
       />
       <MapTools
         map={map}
         canFit={filtered.length > 0}
+        locationStatus={locationStatus}
         onFit={() => setFitToken((token) => token + 1)}
         onBase={centerBase}
+        onLocate={onLocate}
       />
       <PlacePanel
         places={filtered}
@@ -155,6 +226,8 @@ export default function App() {
         tab={tab}
         panel={panel}
         filtersActive={filtersActive}
+        nearMe={nearMe}
+        distances={distances}
         onTab={setTab}
         onPanel={setPanel}
         onSelect={selectPlace}
@@ -168,6 +241,7 @@ export default function App() {
           place={selected}
           index={Math.max(0, selectedIndex)}
           total={filtered.length}
+          distance={distances?.get(selected.id) ?? null}
           onClose={() => setSelectedId(null)}
           onStep={step}
         />
@@ -175,6 +249,7 @@ export default function App() {
       <AskKochi
         open={chatOpen}
         selectedPlaceId={selected?.id ?? null}
+        userLocation={locationStatus === "active" && fix ? { lat: fix.lat, lng: fix.lng } : null}
         onOpenChange={setChatOpen}
         onSelectPlace={showPlaceFromChat}
       />

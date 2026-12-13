@@ -8,9 +8,11 @@ interface TopBarProps {
   day: DayFilter;
   panel: PanelMode;
   count: number;
+  nearMe: boolean;
   onQuery: (query: string) => void;
   onCategory: (category: CategoryFilter) => void;
   onDay: (day: DayFilter) => void;
+  onNearMe: () => void;
   onTogglePanel: () => void;
 }
 
@@ -26,9 +28,11 @@ export function TopBar({
   day,
   panel,
   count,
+  nearMe,
   onQuery,
   onCategory,
   onDay,
+  onNearMe,
   onTogglePanel,
 }: TopBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
@@ -104,6 +108,16 @@ export function TopBar({
         </form>
 
         <div className="chips" role="toolbar" aria-label="Categories">
+          <button
+            type="button"
+            className="chip chip-near"
+            aria-pressed={nearMe}
+            title="Sort stops from closest to farthest"
+            onClick={onNearMe}
+          >
+            <span className="chip-dot chip-dot-near" />
+            Near me
+          </button>
           {FILTER_CHIPS.map((chip) => {
             const pressed = category === chip.id;
             const color = chip.id === "All" ? "#0F6E6B" : CATEGORY_META[chip.id].color;
