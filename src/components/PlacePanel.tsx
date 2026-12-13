@@ -12,6 +12,8 @@ interface PlacePanelProps {
   tab: PanelTab;
   panel: PanelMode;
   filtersActive: boolean;
+  nearMe: boolean;
+  distances: ReadonlyMap<string, string> | null;
   onTab: (tab: PanelTab) => void;
   onPanel: (panel: PanelMode) => void;
   onSelect: (id: string) => void;
@@ -27,6 +29,8 @@ export function PlacePanel({
   tab,
   panel,
   filtersActive,
+  nearMe,
+  distances,
   onTab,
   onPanel,
   onSelect,
@@ -207,6 +211,7 @@ export function PlacePanel({
             <div className="panel-lead">
               <p aria-live="polite">
                 {places.length} {places.length === 1 ? "place" : "places"} on the map
+                {nearMe ? " · closest first" : ""}
               </p>
               {filtersActive ? (
                 <button type="button" className="text-btn" onClick={onReset}>
@@ -221,6 +226,19 @@ export function PlacePanel({
                   Clear filters
                 </button>
               </div>
+            ) : nearMe ? (
+              <ul className="place-list">
+                {places.map((place) => (
+                  <li key={place.id}>
+                    <PlaceRow
+                      place={place}
+                      selected={place.id === selectedId}
+                      distance={distances?.get(place.id) ?? null}
+                      onSelect={onSelect}
+                    />
+                  </li>
+                ))}
+              </ul>
             ) : (
               CATEGORY_ORDER.map((category) => {
                 const items = places.filter((place) => place.category === category);
@@ -236,26 +254,12 @@ export function PlacePanel({
                     <ul className="place-list">
                       {items.map((place) => (
                         <li key={place.id}>
-                          <button
-                            type="button"
-                            id={`place-row-${place.id}`}
-                            className="place-row"
-                            aria-current={place.id === selectedId ? "true" : undefined}
-                            onClick={() => onSelect(place.id)}
-                          >
-                            <span className="place-copy">
-                              <span className="place-name">{place.name}</span>
-                              <span className="place-meta">
-                                {place.category === "Base"
-                                  ? place.area
-                                  : `${place.area} · ${place.ride}`}
-                              </span>
-                              <span className="place-tags">
-                                <DayBadge day={place.day} />
-                                {place.alert ? <AlertBadge>{place.alert}</AlertBadge> : null}
-                              </span>
-                            </span>
-                          </button>
+                          <PlaceRow
+                            place={place}
+                            selected={place.id === selectedId}
+                            distance={distances?.get(place.id) ?? null}
+                            onSelect={onSelect}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -275,6 +279,7 @@ export function PlacePanel({
               kicker="Churches before they close, then the palace, the nets, an optional sunset boat, and dinner."
               stops={saturday}
               selectedId={selectedId}
+              distances={distances}
               onPlanStop={onPlanStop}
             />
             <PlanDay
@@ -282,6 +287,7 @@ export function PlacePanel({
               kicker="Synagogue, Marine Drive, toddy at Nettoor, then back at AZZA by 6:00 PM. Leave for the airport around 7:30 PM."
               stops={sunday}
               selectedId={selectedId}
+              distances={distances}
               onPlanStop={onPlanStop}
             />
             <p className="plan-note">{PLAN_LATE_NOTE}</p>
@@ -294,17 +300,55 @@ export function PlacePanel({
   );
 }
 
+function PlaceRow({
+  place,
+  selected,
+  distance,
+  onSelect,
+}: {
+  place: Place;
+  selected: boolean;
+  distance: string | null;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      id={`place-row-${place.id}`}
+      className="place-row"
+      aria-current={selected ? "true" : undefined}
+      onClick={() => onSelect(place.id)}
+    >
+      <span className="place-copy">
+        <span className="place-name-row">
+          <span className="place-name">{place.name}</span>
+          {distance ? <span className="place-distance">{distance}</span> : null}
+        </span>
+        <span className="place-meta">
+          {place.category === "Base" ? place.area : `${place.area} · ${place.ride}`}
+        </span>
+        <span className="place-tags">
+          <DayBadge day={place.day} />
+          {place.alert ? <AlertBadge>{place.alert}</AlertBadge> : null}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function PlanDay({
   heading,
   kicker,
   stops,
   selectedId,
+  distances,
   onPlanStop,
 }: {
   heading: string;
   kicker: string;
   stops: readonly PlanStop[];
   selectedId: string | null;
+  distances: ReadonlyMap<string, string> | null;
   onPlanStop: (stop: PlanStop) => void;
 }) {
   return (
@@ -327,7 +371,12 @@ function PlanDay({
               >
                 <span className="plan-time">{stop.time}</span>
                 <span className="plan-title">{stop.title}</span>
-                {place ? <span className="plan-meta">{place.area}</span> : null}
+                {place ? (
+                  <span className="plan-meta">
+                    {place.area}
+                    {distances?.get(place.id) ? ` · ${distances.get(place.id)}` : ""}
+                  </span>
+                ) : null}
                 {stop.status ? <StatusBadge tone={tone}>{stop.status}</StatusBadge> : null}
                 <span className="plan-detail">{stop.detail}</span>
               </button>

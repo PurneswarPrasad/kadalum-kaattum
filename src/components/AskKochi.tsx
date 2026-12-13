@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CATEGORY_META } from "../data/categories";
 import { placeById } from "../data/places";
-import type { ChatMessage, ChatResponse } from "../types";
+import type { ChatMessage, ChatResponse, UserLocation } from "../types";
 
 const STARTERS = [
   "Best seafood near Fort Kochi?",
@@ -19,6 +19,7 @@ interface Turn extends ChatMessage {
 interface AskKochiProps {
   open: boolean;
   selectedPlaceId: string | null;
+  userLocation: UserLocation | null;
   onOpenChange: (open: boolean) => void;
   onSelectPlace: (id: string) => void;
 }
@@ -63,7 +64,13 @@ function chipLabel(name: string): string {
   return stripped || name;
 }
 
-export function AskKochi({ open, selectedPlaceId, onOpenChange, onSelectPlace }: AskKochiProps) {
+export function AskKochi({
+  open,
+  selectedPlaceId,
+  userLocation,
+  onOpenChange,
+  onSelectPlace,
+}: AskKochiProps) {
   const titleId = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -130,6 +137,7 @@ export function AskKochi({ open, selectedPlaceId, onOpenChange, onSelectPlace }:
           messages: history,
           selectedPlaceId: selectedPlaceId ?? undefined,
           clientTimeIst: formatIst(new Date()),
+          ...(userLocation ? { userLocation } : {}),
         }),
       });
       const data = (await response.json().catch(() => null)) as
